@@ -14,6 +14,7 @@ ChatLuna v2 的 B 站视频链接解析插件，使用 Cordis 4 生命周期、�
 ## 跨领域约定
 
 - 配置使用 `@chatluna/schema`，经 `Config` 进入 `apply`；不使用 Zod、环境变量或读取宿主配置来绕过配置契约。
+- 配置分会话级（`RouteSettings`）与进程级两类，同一字段只出现在一处；「按会话设置」（`enableConversationSettings`，默认关闭）开启时会话级字段改由 ChatLuna 对话设置按会话覆盖，细则见 `src/AGENTS.md`。
 - 不保留旧配置别名或废弃实现。迁移决策记录在 `.agents/notes/implemented/feature/2026-11-10-bilibili-v2.{zh,en}.md`。
 - 必需服务声明在 `inject`（含 `chatluna-plugin-takumi` 提供的 `takumi`），可选 UI 通过 `ctx.inject` 子作用域安装。监听器、队列和网络取消绑定当前 fiber。
 - `*.yml` 模块声明由宿主 `@chatluna/ui-client/client` 的 `assets.d.ts` 提供（v2-mirror#599），插件不再自带；自带一份会与宿主声明冲突。

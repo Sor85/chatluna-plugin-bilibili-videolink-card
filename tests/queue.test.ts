@@ -62,6 +62,17 @@ describe('队列与去重', () => {
     await flush()
     expect(s.send).toHaveBeenCalledTimes(2)
   })
+  it('每条消息按自己的会话设置处理，队列上限仍取插件设置', async () => {
+    const s = setup({ outputs: ['card'], cooldown: 0, queueLimit: 2 })
+    const quiet = Config.parse({ outputs: ['card'], parseLimit: 1, showLink: true, idPreference: 'av', cooldown: 0, queueLimit: 99 })
+    s.queue.enqueue([s.target, s.target], s.delivery, quiet)
+    s.queue.enqueue([s.target], s.delivery)
+    expect(s.queue.enqueue([s.target], s.delivery, quiet)).toBe(false)
+    await flush()
+    expect(s.send).toHaveBeenCalledTimes(2)
+    expect(String(s.send.mock.calls[0][0])).toContain(`av${info.aid}`)
+    expect(String(s.send.mock.calls[1][0])).not.toContain('bilibili.com')
+  })
   it('发送失败不进入成功去重缓存', async () => {
     const s = setup({ outputs: ['card'] })
     s.send.mockResolvedValueOnce([])

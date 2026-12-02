@@ -24,6 +24,12 @@ describe('配置和项目规范', () => {
     expect(linked.idPreference).toBe('bv')
     expect(Config.parse({ filterAction: 'silent' }).shortTip).toBe('视频时长低于解析下限')
   })
+  it('按会话设置默认关闭，切换开关不丢失会话级取值', () => {
+    expect(Config.parse({}).enableConversationSettings).toBe(false)
+    const saved = { enabled: false, outputs: ['card'], cooldown: 60, showLink: true, idPreference: 'av', shortTip: '太短' }
+    for (const enableConversationSettings of [false, true, false])
+      expect(Config.parse({ ...saved, enableConversationSettings })).toMatchObject({ ...saved, enableConversationSettings })
+  })
   it('每份子目录说明已登记且登记路径都存在', () => {
     const rootText = readFileSync(resolve(root, 'AGENTS.md'), 'utf8')
     const found: string[] = []

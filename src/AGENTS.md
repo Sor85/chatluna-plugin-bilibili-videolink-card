@@ -2,6 +2,10 @@
 
 适用范围：`src/`。同时遵守根 `AGENTS.md`；客户端见 `client/AGENTS.md`，测试见 `tests/AGENTS.md`。
 
+- 配置分两处，同一字段只出现在一处：只影响单个对话行为的字段（`RouteSettings`：启用、输出、等待提示、合并转发、失败提示、网页链接与编号、下载方式、时长范围与受限处理、解析来源与每条上限、重复间隔、受限提示文案）是会话级；视频大小上限（媒体编码器与下载共用）、缓冲、队列上限、超时、User-Agent、调试是进程级，始终留在插件 `Config`。新增字段先按此归类。
+- `enableConversationSettings`（「按会话设置」，默认关闭，位于基础设置组）决定会话级字段的位置：关闭时显示在插件设置，所有会话使用插件设置，不注册路由命名空间、不读取规则，`enabled` 关闭时直接不监听；开启时 `routeSchema` 以 `ctx.routing.define('bilibili-videolink-card', { applies: 'live', ui: { tab: 'rules.plugins' } })` 注册到「对话设置 → 插件」，插件设置中的同名取值作为命名空间默认值，不自动写入规则，监听器始终注册、按会话判断 `enabled`。关闭开关后规则中已保存的值由宿主保留，重新开启即恢复。
+- 插件 `Config` 中每个会话级组由 `pluginGroup` 生成按开关取分支的 union：`false` 分支显示该组（标题与折叠只在此声明一次，开关标记与组内字段放在同一个 `Schema.object`），`true` 分支同一批字段各自 `.hidden()`；分支本身不能 `.hidden()`，否则宿主表单选分支前会丢弃它而退回显示全部分支。`idPreference` 依赖 `showLink`，单独写成三分支 union，开启开关时同样隐藏保留。`routeSchema` 中链接分支在默认 `showLink` 为真时不能 `required`，否则未设置 `showLink` 的规则会丢失编号。切换开关不丢失取值。
+- `settings.ts` 的 `VideoSettings.of(session)` 是会话取值的唯一入口：开关开启且 `routing` 服务存在时用 `routing.resolve(routing.matchInput(session))` 读取命名空间值，否则返回插件配置；每条消息在 `attach` 时读取，不在注册时缓存。`RuleValueMap` 用模块增强声明，不用类型断言。队列每个任务携带自己的会话设置，队列上限、缓冲与调试日志仍取插件配置。
 - 入口仅装配 Config、依赖与生命周期。监听宿主 Koishi 兼容服务的 `attach` 事件：已通过用户/群过滤，不受 AI 是否应答影响，不消费后续消息；只借用宿主适配层，不加载旧版插件。
 - 发送通过 `ctx.chat.send`，撤回通过 `ctx.chat.recall`；空 messageIds 是发送失败。使用当前消息的 route，不接受用户参数指定发送目标。
 - `media.ts` 为本插件标记的已下载 OneBot 视频注册原生 `chat.encoder`：从 `chatluna_storage` 读取受限字节并保持 data URI，避免宿主默认 5 MiB 阈值把较大媒体变成协议端无法访问的 file://。不接管其他插件媒体、不修改宿主全局媒体配置。

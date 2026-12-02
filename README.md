@@ -10,6 +10,7 @@
 - 图片、视频、直链、日志可分别启用。输出选择直接集成到 ChatLuna 插件设置页，使用 `@chatluna/ui-kit`。
 - 按机器人、频道和视频分 P 去重；串行处理多个链接，提供缓冲、队列上限与每条消息解析上限。
 - 支持时长与下载大小限制、等待提示自动撤回、OneBot 合并转发。
+- 可选「按会话设置」：开启后输出、解析范围、卡片与视频发送等设置可在 ChatLuna 对话设置中按群或会话单独调整。
 
 ## 使用
 
@@ -26,29 +27,41 @@ https://www.bilibili.com/video/BV17x411w7KC?p=2
 
 ## 主要配置
 
-| 配置 | 默认值 | 说明 |
-| --- | --- | --- |
-| `outputs` | `card, video` | 图片、视频、直链、日志可多选 |
-| `parseLinks` / `parseShares` | `true` / `true` | 解析文本链接、JSON 分享卡片 |
-| `parseIds` | `true` | 识别独立 BV / AV 号 |
-| `cooldown` | `180` | 重复视频间隔，单位秒，0 不去重 |
-| `bufferDelay` | `5` | 从第一条待处理消息开始缓冲，单位秒 |
-| `parseLimit` | `3` | 单条消息最多解析的视频数，超出部分忽略 |
-| `queueLimit` | `64` | 待处理消息上限 |
-| `minDuration` / `maxDuration` | `0` / `25` | 视频时长范围，单位分钟，最大值 0 不限制 |
-| `maxFileSize` | `50` | 本地视频下载上限，单位 MiB，范围 1–200 |
-| `filterAction` | `card` | 受限时保留卡片和提示、仅提示或静默 |
-| `downloadVideo` | `true` | 先下载再发送；关闭后交由协议端下载 |
-| `forward` | `false` | OneBot 合并转发，其他平台仍顺序发送 |
-| `showLink` | `false` | 图片后附带 B 站网页链接；开启后可选 `idPreference`（`bv` / `av`） |
-| `waitTip` | 空 | 非空时发送等待提示，结束后撤回 |
-| `showError` | `false` | 发送解析失败提示 |
+`enableConversationSettings`（「按会话设置」，默认关闭）决定会话级设置的位置：
+
+- 关闭时，会话级设置显示在插件设置中，对所有会话生效。
+- 开启时，会话级设置移至「对话设置 → 插件 → B 站视频卡片」，可按群、频道或机器人分别覆盖；插件设置中的取值作为规则未设置时的默认值，并从插件设置页隐藏。关闭后规则中已保存的值保留，再次开启即恢复。
+
+表中「级别」为「会话」的配置受该开关影响；「插件」配置始终在插件设置中，对所有会话生效。
+
+| 配置 | 级别 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `enabled` | 会话 | `true` | 关闭后不解析该会话的消息 |
+| `outputs` | 会话 | `card, video` | 图片、视频、直链、日志可多选 |
+| `parseLinks` / `parseShares` | 会话 | `true` / `true` | 解析文本链接、JSON 分享卡片 |
+| `parseIds` | 会话 | `true` | 识别独立 BV / AV 号 |
+| `parseLimit` | 会话 | `3` | 单条消息最多解析的视频数，超出部分忽略 |
+| `cooldown` | 会话 | `180` | 重复视频间隔，单位秒，0 不去重 |
+| `minDuration` / `maxDuration` | 会话 | `0` / `25` | 视频时长范围，单位分钟，最大值 0 不限制 |
+| `filterAction` | 会话 | `card` | 受限时保留卡片和提示、仅提示或静默 |
+| `downloadVideo` | 会话 | `true` | 先下载再发送；关闭后交由协议端下载 |
+| `forward` | 会话 | `false` | OneBot 合并转发，其他平台仍顺序发送 |
+| `showLink` | 会话 | `false` | 图片后附带 B 站网页链接；开启后可选 `idPreference`（`bv` / `av`） |
+| `waitTip` | 会话 | 空 | 非空时发送等待提示，结束后撤回 |
+| `showError` | 会话 | `false` | 发送解析失败提示 |
+| `shortTip` / `longTip` / `sizeTip` | 会话 | 见设置页 | 时长不足、时长超限、大小超限的提示文案 |
+| `maxFileSize` | 插件 | `50` | 本地视频下载上限，单位 MiB，范围 1–200 |
+| `bufferDelay` | 插件 | `5` | 从第一条待处理消息开始缓冲，单位秒 |
+| `queueLimit` | 插件 | `64` | 待处理消息上限 |
+| `requestTimeout` / `downloadTimeout` | 插件 | `15` / `120` | API 请求与视频下载超时，单位秒 |
 
 仅启用图片时不会请求视频流，也不受视频时长过滤影响。附加信息或图片资源不可用时仍保留卡片其余部分。卡片时间使用 `Asia/Shanghai`，超长简介和评论以省略号截断。
 
 ## 依赖
 
 图片卡片由 [`chatluna-plugin-takumi`](https://github.com/Sor85/chatluna-plugin-takumi) 提供的 `takumi` 渲染服务生成，需同时安装并启用该插件；未启用时本插件不会启动。多个插件共用该服务时只加载一份字体。
+
+「按会话设置」依赖 ChatLuna 的对话设置（`routing`）服务；该服务不可用时所有会话使用插件设置。
 
 ## 限制
 
