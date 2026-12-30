@@ -20,7 +20,7 @@ export class VideoSettings {
 
   /** Shows the namespace under 对话设置 → 插件; the owner's disposal removes it. */
   register(ctx: Context) {
-    ctx.routing.define(ROUTE_NAMESPACE, {
+    ctx.chatluna.routing.define(ROUTE_NAMESPACE, {
       schema: this.schema.label('B 站视频卡片'),
       applies: 'live',
       ui: { tab: 'rules.plugins' }
@@ -30,7 +30,7 @@ export class VideoSettings {
   /** The settings in effect for a platform message, read per message so rule edits apply at once. */
   of(session: Session): Config {
     // Rules only apply while 按会话设置 is on; values saved meanwhile stay in the rules for when it is turned back on.
-    const routing = this.config.enableConversationSettings ? this.ctx.get('routing') : undefined
+    const routing = this.config.enableConversationSettings ? this.ctx.get('chatluna:routing') : undefined
     if (!routing) return this.config
     // `get` throws while the namespace is unregistered; read `values` so that window falls back to the plugin config.
     const values = routing.resolve(routing.matchInput(session)).values[ROUTE_NAMESPACE]

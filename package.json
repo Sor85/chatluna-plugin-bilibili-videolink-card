@@ -32,10 +32,10 @@
   "peerDependencies": {
     "@chatluna/satori": ">=2.0.0-alpha.0",
     "@chatluna/schema": ">=2.0.0-alpha.0",
-    "@chatluna/utils": ">=2.0.0-alpha.0",
+    "@chatluna/utils": ">=2.0.0-alpha.3",
     "@satorijs/core": "~4.6.1",
-    "chatluna-plugin-takumi": "^0.0.1",
-    "cordis": "^4.0.0-rc.12"
+    "chatluna-plugin-takumi": "~0.0.2",
+    "cordis": "4.0.0-rc.16"
   },
   "devDependencies": {
     "@chatluna/chat": "workspace:*",
@@ -48,19 +48,20 @@
     "@chatluna/ui-schema-form": "workspace:*",
     "@chatluna/ui-server": "workspace:*",
     "@chatluna/utils": "workspace:*",
-    "@cordisjs/plugin-http": "^1.5.2",
+    "@cordisjs/http": "2.0.0-rc.2",
     "@cordisjs/unyaml": "^3.0.0",
     "@satorijs/core": "~4.6.1",
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
     "chatluna-plugin-takumi": "workspace:*",
-    "cordis": "4.0.0-rc.12",
+    "chatluna": "workspace:*",
+    "cordis": "4.0.0-rc.16",
     "jsdom": "^31.0.0",
     "koishi": "npm:@koishijs/core@4.18.11",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vitest": "^3.2.4"
   },
   "cordis": {
@@ -68,6 +69,6 @@
       "zh": "B 站视频图片卡片、弹幕、热门评论与视频发送",
       "en": "Bilibili video cards with danmaku, popular comments and video delivery"
     },
-    "service": { "required": ["koishi", "http", "chat", "chatluna_storage", "takumi"], "optional": ["chatluna_webui", "routing"] }
+    "service": { "required": ["koishi", "std:http", "chat", "chatluna:storage", "takumi"], "optional": ["chatluna:webui", "chatluna:routing"] }
   }
 }

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { Context } from 'cordis'
+import { installNamespace } from 'chatluna/namespace'
 import Takumi, { Config as TakumiConfig } from 'chatluna-plugin-takumi'
 import { cardHtml, CardRenderer, escapeHtml, formatDuration, formatNumber, videoUrl } from '../src/card'
 import { details, info } from './fixtures'
@@ -30,7 +31,7 @@ describe('卡片渲染', () => {
     expect(html).not.toContain('cursor:')
   })
   it('Takumi 服务实际生成中文 PNG，图片只经 B 站客户端下载，失败时仍可渲染', async () => {
-    const ctx = new Context()
+    const ctx = installNamespace(new Context())
     hosts.push(ctx)
     await ctx.plugin(Takumi, TakumiConfig.parse({}))
     const requested: string[] = []

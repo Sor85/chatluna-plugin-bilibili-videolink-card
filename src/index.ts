@@ -1,11 +1,11 @@
 import type { Context } from 'cordis'
-import { httpFetch } from '@chatluna/utils'
+import { httpFetch, loggerOf } from '@chatluna/utils'
 import { identityOf, routeOf } from '@chatluna/satori'
 import type {} from 'koishi'
 import type {} from '@chatluna/chat'
 import type {} from '@chatluna/ui-server'
 import type {} from '@chatluna/storage-files'
-import type {} from '@cordisjs/plugin-http'
+import type {} from '@cordisjs/http'
 import type {} from 'chatluna-plugin-takumi'
 import { Config } from './config'
 import { extractTargets } from './links'
@@ -17,23 +17,23 @@ import { VideoSettings } from './settings'
 
 export const name = 'chatluna-bilibili-videolink-card'
 export { Config }
-export const inject = ['koishi', 'http', 'chat', 'chatluna_storage', 'takumi']
+export const inject = ['koishi', 'std:http', 'chat', 'chatluna:storage', 'takumi']
 
 export function apply(ctx: Context, config: Config) {
-  ctx.inject(['chatluna_webui'], (ctx) => {
-    ctx.chatluna_webui.addEntry({ baseUrl: import.meta.url, source: '../client/index.ts', bundle: '../dist/client.js' })
+  ctx.inject(['chatluna:webui'], (ctx) => {
+    ctx.chatluna.webui.addEntry({ baseUrl: import.meta.url, source: '../client/index.ts', bundle: '../dist/client.js' })
   })
   const settings = new VideoSettings(ctx, config)
   // With 按会话设置 on, conversation-level fields move to 对话设置 → 插件; otherwise the plugin config holds them.
-  if (config.enableConversationSettings) ctx.inject(['routing'], (ctx) => settings.register(ctx))
+  if (config.enableConversationSettings) ctx.inject(['chatluna:routing'], (ctx) => settings.register(ctx))
   else if (!config.enabled) return
   const lifetime = new AbortController()
   ctx.chat.encoder('onebot', bufferedVideoEncoder(
-    (id) => ctx.chatluna_storage.readFile(id), config.maxFileSize * 1024 * 1024, lifetime.signal
+    (id) => ctx.chatluna.storage.readFile(id), config.maxFileSize * 1024 * 1024, lifetime.signal
   ))
-  const client = new BilibiliClient(config, httpFetch(ctx.http), lifetime.signal, ctx.logger)
+  const client = new BilibiliClient(config, httpFetch(ctx.std.http), lifetime.signal, loggerOf(ctx))
   const renderer = new CardRenderer(ctx.takumi, client, lifetime.signal)
-  const queue = new VideoQueue(config, client, renderer, ctx.logger, lifetime.signal)
+  const queue = new VideoQueue(config, client, renderer, loggerOf(ctx), lifetime.signal)
   ctx.effect(() => () => {
     lifetime.abort()
     queue.dispose()
