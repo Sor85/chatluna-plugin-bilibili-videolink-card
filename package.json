@@ -6,11 +6,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Sor85/chatluna-plugin-bilibili-videolink-card.git"
+    "url": "git+https://github.com/sor85-chatluna-plugins/chatluna-plugin-bilibili-videolink-card.git"
   },
-  "homepage": "https://github.com/Sor85/chatluna-plugin-bilibili-videolink-card#readme",
+  "homepage": "https://github.com/sor85-chatluna-plugins/chatluna-plugin-bilibili-videolink-card#readme",
   "bugs": {
-    "url": "https://github.com/Sor85/chatluna-plugin-bilibili-videolink-card/issues"
+    "url": "https://github.com/sor85-chatluna-plugins/chatluna-plugin-bilibili-videolink-card/issues"
   },
   "keywords": ["chatluna-plugin", "bilibili", "video", "card"],
   "main": "lib/index.js",

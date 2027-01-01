@@ -59,7 +59,7 @@ https://www.bilibili.com/video/BV17x411w7KC?p=2
 
 ## 依赖
 
-图片卡片由 [`chatluna-plugin-takumi`](https://github.com/Sor85/chatluna-plugin-takumi) 提供的 `takumi` 渲染服务生成，需同时安装并启用该插件；未启用时本插件不会启动。多个插件共用该服务时只加载一份字体。
+图片卡片由 [`chatluna-plugin-takumi`](https://github.com/sor85-chatluna-plugins/chatluna-plugin-takumi) 提供的 `takumi` 渲染服务生成，需同时安装并启用该插件；未启用时本插件不会启动。多个插件共用该服务时只加载一份字体。
 
 「按会话设置」依赖 ChatLuna 的对话设置（`routing`）服务；该服务不可用时所有会话使用插件设置。
 
