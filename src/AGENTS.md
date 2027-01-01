@@ -8,7 +8,7 @@
 - `settings.ts` 的 `VideoSettings.of(session)` 是会话取值的唯一入口：开关开启且 `routing` 服务存在时用 `routing.resolve(routing.matchInput(session))` 读取命名空间值，否则返回插件配置；每条消息在 `attach` 时读取，不在注册时缓存。`RuleValueMap` 用模块增强声明，不用类型断言。队列每个任务携带自己的会话设置，队列上限、缓冲与调试日志仍取插件配置。
 - 入口仅装配 Config、依赖与生命周期。监听宿主 Koishi 兼容服务的 `attach` 事件：已通过用户/群过滤，不受 AI 是否应答影响，不消费后续消息；只借用宿主适配层，不加载旧版插件。
 - 发送通过 `ctx.chat.send`，撤回通过 `ctx.chat.recall`；空 messageIds 是发送失败。使用当前消息的 route，不接受用户参数指定发送目标。
-- `media.ts` 为本插件标记的已下载 OneBot 视频注册原生 `chat.encoder`：从 `chatluna:storage` 读取受限字节并保持 data URI，避免宿主默认 5 MiB 阈值把较大媒体变成协议端无法访问的 file://。不接管其他插件媒体、不修改宿主全局媒体配置。
+- `media.ts` 为本插件标记的已下载 OneBot 视频注册原生 `chat.encoder`：用 `@chatluna/storage-files/ref` 的 `fileBytes` 读取宿主已解析文件的受限字节并保持 data URI，避免宿主默认 5 MiB 阈值把较大媒体变成协议端无法访问的 file://。不接管其他插件媒体、不修改宿主全局媒体配置。
 - 链接支持 BV/AV、视频完整链接、b23.tv 与 bili22/23/33/2233.cn 短链、JSON 分享卡片；保留分 P。引用和合并转发内容不递归触发。
 - 仅访问 B 站官方 API 与受信 CDN；短链重定向每跳检查 HTTPS 和域名，保留原短链域名，限制跳数。下载逐块检查大小，不能只信 Content-Length；请求同时响应总超时与卸载取消。
 - 视频从官方 playurl 获取单段 MP4。不伪造 DASH 无声视频为完整视频，不发送付费或需要权限的内容。附加信息或图片失败可降级，失败原因记录但不记录 Cookie、媒体正文和签名直链。

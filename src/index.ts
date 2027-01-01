@@ -28,9 +28,7 @@ export function apply(ctx: Context, config: Config) {
   if (config.enableConversationSettings) ctx.inject(['chatluna:routing'], (ctx) => settings.register(ctx))
   else if (!config.enabled) return
   const lifetime = new AbortController()
-  ctx.chat.encoder('onebot', bufferedVideoEncoder(
-    (id) => ctx.chatluna.storage.readFile(id), config.maxFileSize * 1024 * 1024, lifetime.signal
-  ))
+  ctx.chat.encoder('onebot', bufferedVideoEncoder(config.maxFileSize * 1024 * 1024, lifetime.signal))
   const client = new BilibiliClient(config, httpFetch(ctx.std.http), lifetime.signal, loggerOf(ctx))
   const renderer = new CardRenderer(ctx.takumi, client, lifetime.signal)
   const queue = new VideoQueue(config, client, renderer, loggerOf(ctx), lifetime.signal)

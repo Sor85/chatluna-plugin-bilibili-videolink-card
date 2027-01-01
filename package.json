@@ -1,6 +1,6 @@
 {
   "name": "chatluna-plugin-bilibili-videolink-card",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "解析 B 站链接与分享卡片，生成含弹幕和热门评论的图片卡片，支持视频发送",
   "type": "module",
   "license": "MIT",
@@ -20,7 +20,7 @@
     "./package.json": "./package.json",
     "./client": { "types": "./client/index.ts", "default": "./client/index.ts" }
   },
-  "files": ["lib", "dist", "client", "README.md", "LICENSE"],
+  "files": ["lib", "dist", "client", "README.md", "CHANGELOG.md", "LICENSE"],
   "engines": { "node": ">=24.0.0" },
   "scripts": {
     "sync": "node scripts/sync-to-v2.mjs --once",
@@ -32,6 +32,7 @@
   "peerDependencies": {
     "@chatluna/satori": ">=2.0.0-alpha.0",
     "@chatluna/schema": ">=2.0.0-alpha.0",
+    "@chatluna/storage-files": ">=2.0.0-alpha.4",
     "@chatluna/utils": ">=2.0.0-alpha.3",
     "@satorijs/core": "~4.6.1",
     "chatluna-plugin-takumi": "~0.0.2",
@@ -54,8 +55,8 @@
     "@types/node": "^24.0.0",
     "@types/react": "^19.2.0",
     "@types/react-dom": "^19.2.0",
-    "chatluna-plugin-takumi": "workspace:*",
     "chatluna": "workspace:*",
+    "chatluna-plugin-takumi": "workspace:*",
     "cordis": "4.0.0-rc.16",
     "jsdom": "^31.0.0",
     "koishi": "npm:@koishijs/core@4.18.11",
