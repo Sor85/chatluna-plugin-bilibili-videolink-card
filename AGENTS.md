@@ -10,7 +10,7 @@ ChatLuna v2 的 B 站视频链接解析插件，使用 Cordis 4 生命周期、�
 - 新增前端类名后完整停止并重启宿主 launcher/worker，不能只停 worker；共享开发环境须先协调。
 - 不修改用户真实聊天数据，端到端测试只使用独立 onebot-sandbox 测试空间。令牌只从环境变量传入，不写进源码或测试报告。
 - 不自行创建分支、提交或发布。
-- 发布到 npm 由 GitHub Actions 完成：推送 `v<版本>` 标签触发 `.github/workflows/publish.yml`，流程在 `sor85-chatluna-plugins/plugin-ci`。发版在 `CHANGELOG.md` 写「## 未发布」段落并提交推送后，运行 `node ../plugin-ci/scripts/release.mjs .`。`scripts/publish.mjs` 只用于 `--dry-run` 演练或 Actions 不可用时的应急发布：它发布后也会推送标签，会再触发一次 Actions 并因版本已存在而失败。
+- 发布到 npm 由 GitHub Actions 完成：推送 `v<版本>` 标签触发 `.github/workflows/publish.yml`，流程在 `sor85-chatluna-plugins/plugin-ci`。发版在 `CHANGELOG.md` 写「## 未发布」段落并提交推送后，运行 `node ../plugin-ci/scripts/release.mjs .`。只演练不发布时，在 Actions 页面手动运行该工作流。
 
 ## 跨领域约定
 
@@ -26,5 +26,5 @@ ChatLuna v2 的 B 站视频链接解析插件，使用 Cordis 4 生命周期、�
 
 - `src/AGENTS.md`：消息监听、链接解析、网络边界、队列与 PNG 卡片。
 - `client/AGENTS.md`：ui-kit 表单扩展及双语文案。
-- `scripts/AGENTS.md`：单向同步、沙盒验收和 npm 发布脚本。
+- `scripts/AGENTS.md`：单向同步与沙盒验收脚本。
 - `tests/AGENTS.md`：网络、队列、渲染和规范守卫测试。
